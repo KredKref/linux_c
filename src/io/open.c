@@ -47,6 +47,7 @@ POSIX.1 引入常量 _POSIX_NO_TRUNC 用于决定是否截断长文件名/长路
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <errno.h>
 
 
  static  int main_(){
@@ -57,6 +58,13 @@ POSIX.1 引入常量 _POSIX_NO_TRUNC 用于决定是否截断长文件名/长路
         perror("open");
         return -1;
     }
-    close(fd);
+    //close()会让数据写回磁盘，并释放该文件占用的资源，参数fd是有open或create函数返回的文件描述符 成功返回0 错误返回-1
+    int r = close(fd);
+    if(r == -1){
+        if(errno == EBADF){ //错误码EBADF表示非有效的文件描述符或该文件已经关闭
+            printf("不是有效文件描述符号");
+        }
+        perror("close");
+    }
     return 0;
 }

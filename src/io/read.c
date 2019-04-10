@@ -21,7 +21,7 @@ static int main_(){
 
     ssize_t  ret;
     int len = 10;
-    char buf[len];
+    char buf[len + 1];//需要一个0结尾
     int fd;
     fd = open("/home/denglibin/open.txt", O_RDONLY|O_NONBLOCK, 0644);
     if(fd == -1){

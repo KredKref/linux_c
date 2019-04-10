@@ -24,7 +24,7 @@
 #include <errno.h>
 #include <string.h>
 
- static int main_(){
+static int main_(){
 
     char * path = "/home/denglibin/open.txt";
     int fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_NONBLOCK, 0644);
@@ -42,13 +42,18 @@
                 continue;
             }
             if(errno = EAGAIN){ //非阻塞模式,写操作正常阻塞时返回-1并且errno被设置成EAGAIN。请求应该在稍后重新发起。通常处理普通文件不会出现这种情况
-                perror("无数据可读");
+                perror("write");
                 break;
             }
         }
         str += writeLen;//移动指针
         strLen -= writeLen; //下次要读的字节数量
     }
+   // fsync(fd);//同步io 调用fsync(fd); 可以保证fd对应的文件的脏数据回写到磁盘上。fd必须是以写的方式打开
+    fdatasync(fd); //和sync 一样 该调用不保证元数据同步到磁盘上，故此可能会快一些
+    //sync();//可以用来对磁盘上的所有缓冲区进行同步，尽管其效率不高，但仍然被广泛使用，
+    //它总是返回成功，并确保所有的缓冲区包括数据和元数据都能被写入磁盘
+
     close(fd);
     return 0;
 
