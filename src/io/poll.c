@@ -59,7 +59,7 @@ POLLNVAL 	        描Z述字不是一个打开的文件
 #include <sys/poll.h>
 #define  TIME_OUT 5 //超时时间 5秒
 #define  BUF_LEN 1024
-static int main_(void){
+ static int main_(void){
 
     struct pollfd fds[2]; //结构体数组
     int ret;
@@ -71,31 +71,34 @@ static int main_(void){
     //fds[1].events = POLLOUT;
     fds[1].events = POLLWRBAND;
     /* All set, block! */
-    ret = poll(fds, 2, TIME_OUT * 1000);
-    if(ret == -1){
-        perror("poll");
-        return -1;
-    }
-    if(ret == 0){
-        printf("超时了");
-        return 0;
-    }
-    if(fds[0].revents & POLLIN){
-        char buf[BUF_LEN+1];
-        int len;
-        len = read(STDIN_FILENO, buf, BUF_LEN);
-        if(len == -1){
-            perror("read");
+    while (1){
+        ret = poll(fds, 2, TIME_OUT * 1000);
+        if(ret == -1){
+            perror("poll");
             return -1;
         }
-        if(len){
-            buf[len] = '\0';
-            printf("read: %s\n", buf);
+        if(ret == 0){
+            printf("超时了");
+            return 0;
+        }
+        if(fds[0].revents & POLLIN){
+            char buf[BUF_LEN+1];
+            int len;
+            len = read(STDIN_FILENO, buf, BUF_LEN);
+            if(len == -1){
+                perror("read");
+                return -1;
+            }
+            if(len){
+                buf[len] = '\0';
+                printf("read: %s\n", buf);
+            }
+        }
+        if(fds[1].revents & POLLOUT){
+            printf("stdout is writable");
         }
     }
-    if(fds[1].revents & POLLOUT){
-        printf("stdout is writable");
-    }
+
     return 0;
 }
 
