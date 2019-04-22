@@ -14,4 +14,4 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_ADVANCE_IO}
         ${DIR_GITHUB}
         ${DIR_PROCESS}
-        src/github/caesar_cipher.c src/process/exec.c src/process/fork.c src/process/wait.c src/process/waitpid.c src/process/pipe.c src/process/fifo.c src/process/dup.c src/process/dup2.c)
+        )
