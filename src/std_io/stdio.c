@@ -45,7 +45,7 @@ static void read_c(){
     //feof(file);文件是否到达末尾
     int i = 0;
     while (!feof(file)){
-        buf[i++] = fgetc(file); //读取单个字符
+        buf[i++] = fgetc(file); //读取单个字符（内部自己维护了一个缓冲区 4096字节）
     }
     buf[i-1] = '\0'; //结尾
     printf("%s", buf);
@@ -83,7 +83,7 @@ static void write_c(){
     //feof(file);文件是否到达末尾
     char * p = s;
     while(*p){
-        fputc(*p, file);
+        fputc(*p, file); // 内部自己维护了一个缓冲区（4096）
         p++;
     }
     fclose(file); //使用fclose函数就可以把缓冲区内最后剩余的数据输出到磁盘文件中，并释放文件指针和有关的缓冲区。

@@ -2,7 +2,7 @@
 // Created by denglibin on 19-4-9.
 //
 /**
- * pen 函数用于打开和创建文件。以下是 open 函数的简单描述
+ * open 函数用于打开和创建文件。以下是 open 函数的简单描述
  * #include <fcntl.h>
     int open (const char *name, int flags);
     int open (const char *name, int flags, mode_t mode);
@@ -50,14 +50,15 @@ POSIX.1 引入常量 _POSIX_NO_TRUNC 用于决定是否截断长文件名/长路
 #include <errno.h>
 
 
- static  int main_(){
+static int main_(){
     int fd;
     char * path = "/home/denglibin/open.txt";
-    fd = open(path, O_RDONLY | O_CREAT, 0644);
+    fd = open(path, O_RDONLY | O_CREAT | O_TRUNC, 0644); // fd = 3 (0,1,2 表示 STDIN, STDOUT,ERROUT 每个进程默认都包含这三个)
     if(fd == -1){
         perror("open");
         return -1;
     }
+    printf("open success fd = %d\n", fd);
     //close()会让数据写回磁盘，并释放该文件占用的资源，参数fd是有open或create函数返回的文件描述符 成功返回0 错误返回-1
     int r = close(fd);
     if(r == -1){

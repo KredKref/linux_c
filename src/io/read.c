@@ -17,8 +17,12 @@
 #include <stdio.h>
 #include <errno.h>
 #include <string.h>
-static int main_(){
 
+/**
+ * read测试
+ * @return
+ */
+static int testRead(){
     ssize_t  ret;
     int len = 10;
     char buf[len + 1];//需要一个0结尾
@@ -45,5 +49,40 @@ static int main_(){
     }
     printf("结束");
     close(fd);
+}
+
+/**
+ * 复制图片
+ * @return
+ */
+static int testCopyPic(){
+    const int  buf_len = 1024;
+    char buf[1024] = {0};
+    int readFd = open("/home/denglibin/image/123.jpg", O_RDONLY, 0644); // 以读的方式打开文件
+    if(readFd == -1){
+        perror("open read");
+        return -1;
+    }
+    int writeFd = open("/home/denglibin/image/234.jpg", O_WRONLY | O_CREAT | O_TRUNC, 0644); // 以写的方式打开文件，如果文件存在则清空，如果不存在则创建
+    if(writeFd == -1){
+        perror("open write");
+        return -1;
+    }
+    int ret = 0; // 记录读取的字节数
+    while ((ret = read(readFd, buf, buf_len)) != 0){  // =0标表示读到文件末尾
+        int writeLen = 0; // 记录写入的字节数
+        char * startIndex = buf; // 记录写入数据的起始位置
+        int  left = ret; // 缓冲区中剩余要写入的字节数
+        while ((writeLen = write(writeFd, startIndex, left)) < left){  // write可能不能一次性把buf中的数据全部写入，所以循环写
+            startIndex += writeLen;  // 移动写入的起始位置
+            left -= writeLen; // 修改要写入的字节数
+        }
+    }
+    close(readFd); // 关闭
+    close(writeFd); // 关闭
+}
+ static int main_(){
+
+    testCopyPic();
     return 0;
 }

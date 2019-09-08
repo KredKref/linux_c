@@ -44,7 +44,7 @@ waitpid的返回值比wait稍微复杂一些，一共有3种情况：
 
           3、如果调用中出错，则返回-1，这时errno会被设置成相应的值以指示错误所在；
 */
-int main(int argc, char** argv)
+static int main_(int argc, char** argv)
 {
     pid_t pc, pr;
     pc = fork();

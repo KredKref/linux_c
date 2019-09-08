@@ -6,7 +6,10 @@
  *   #include <sys/types.h>
     #include <unistd.h>
     off_t lseek(int fd, off_t offset, int whence);
+    参数1: 偏移量
+    参数2：从什么位置开始
     lseek()函数会重新定位被打开文件的位移量，根据参数offset以及whence的组合来决定：
+第三个参数：
 SEEK_SET:
 　　从文件头部开始偏移offset个字节。
 SEEK_CUR：
@@ -30,9 +33,9 @@ static int main_(){
         return -1;
     }
     int cur;
-    lseek(fd, 10, SEEK_SET);
+    lseek(fd, 10, SEEK_SET); // 从文件头部偏移10个字节
     //int cur = lseek(fd, 0, SEEK_END); //可以获取文件长度
-    cur = lseek(fd, 6, SEEK_CUR);
+    cur = lseek(fd, 6, SEEK_CUR); // 从当前位置偏移6个字节
     if(cur == -1){
         perror("lseek");
         close(fd);
