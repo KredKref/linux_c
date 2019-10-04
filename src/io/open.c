@@ -2,6 +2,13 @@
 // Created by denglibin on 19-4-9.
 //
 /**
+ * perror(s) 用来将上一个函数发生错误的原因输出到标准设备(stderr)。参数 s 所指的字符串会先打印出，后面再加上错误原因字符串。
+ * 此错误原因依照全局变量errno的值来决定要输出的字符串。
+    在库函数中有个errno变量，每个errno值对应着以字符串表示的错误类型。当你调用"某些"函数出错时，该函数已经重新设置了errno的值。
+    perror函数只是将你输入的一些信息和现在的errno所对应的错误一起输出。
+ *
+ *
+ *
  * open 函数用于打开和创建文件。以下是 open 函数的简单描述
  * #include <fcntl.h>
     int open (const char *name, int flags);
@@ -33,8 +40,12 @@ mode是八进制权限码，0777表示文件所有者，该文件用户组，其
 
 
 open 返回的文件描述符一定是最小的未被使用的描述符。
-如果 NAME_MAX（文件名最大长度，不包括'\0'）是 14，而我们想在当前目录下创建文件名长度超过 14 字节的文件，早期的 System V 系统（如 SVR2）会截断超出部分，只保留前 14 个字节；而由 BSD 衍生的（BSD-derived）系统会返回错误信息，并且把 errno 置为 ENAMETOOLONG。
-POSIX.1 引入常量 _POSIX_NO_TRUNC 用于决定是否截断长文件名/长路径名。如果_POSIX_NO_TRUNC 设定为禁止截断，并且路径名长度超过 PATH_MAX（包括 '\0'），或者组成路径名的任意文件名长度超过 NAME_MAX，则返回错误信息，并且把 errno 置为 ENAMETOOLONG。
+如果 NAME_MAX（文件名最大长度，不包括'\0'）是 14，而我们想在当前目录下创建文件名长度超过 14 字节的文件，
+ 早期的 System V 系统（如 SVR2）会截断超出部分，只保留前 14 个字节；
+ 而由 BSD 衍生的（BSD-derived）系统会返回错误信息，并且把 errno 置为 ENAMETOOLONG。
+ POSIX.1 引入常量 _POSIX_NO_TRUNC 用于决定是否截断长文件名/长路径名。如果_POSIX_NO_TRUNC 设定为禁止截断，
+ 并且路径名长度超过 PATH_MAX（包括 '\0'），或者组成路径名的任意文件名长度超过 NAME_MAX，则返回错误信息，
+ 并且把 errno 置为 ENAMETOOLONG。
 
 
  close(fd)，

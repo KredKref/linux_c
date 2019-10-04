@@ -27,7 +27,7 @@ static int testRead(){
     int len = 10;
     char buf[len + 1];//需要一个0结尾
     int fd;
-    fd = open("/home/denglibin/open.txt", O_RDONLY|O_NONBLOCK, 0644);
+    fd = open("/home/denglibin/open.txt", O_RDONLY|O_NONBLOCK, 0644); // 非阻塞
     if(fd == -1){
         perror("open");//打印 errno对应的错误信息
         return -1;
@@ -40,7 +40,7 @@ static int testRead(){
             if(errno == EINTR){ //调用返回-1并且errno被设置成EINTR。表示在读入之前收到了一个信号，可以重新进行调用
                 continue;
             }
-            if(errno = EAGAIN){ //非阻塞模式 没数据可读了 返回-1并且errno被设置成EAGAIN
+            if(errno == EAGAIN){ //非阻塞模式 没数据可读了 返回-1并且errno被设置成EAGAIN
                 perror("无数据可读");
                 break;
             }
@@ -69,7 +69,7 @@ static int testCopyPic(){
         return -1;
     }
     int ret = 0; // 记录读取的字节数
-    while ((ret = read(readFd, buf, buf_len)) != 0){  // =0标表示读到文件末尾
+    while ((ret = read(readFd, buf, buf_len)) != 0){  // =0表示读到文件末尾
         int writeLen = 0; // 记录写入的字节数
         char * startIndex = buf; // 记录写入数据的起始位置
         int  left = ret; // 缓冲区中剩余要写入的字节数
