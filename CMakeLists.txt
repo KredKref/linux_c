@@ -9,10 +9,13 @@ aux_source_directory(src/advance_io DIR_ADVANCE_IO)
 aux_source_directory(src/github DIR_GITHUB)
 aux_source_directory(src/process DIR_PROCESS)
 aux_source_directory(src/file DIR_FILE)
+aux_source_directory(src/dir DIR_DIR)
 add_executable(linux_c ${DIR_SRC}
         ${DIR_IO}
         ${DIR_STD_IO}
         ${DIR_ADVANCE_IO}
         ${DIR_GITHUB}
         ${DIR_PROCESS}
-        ${DIR_FILE} src/file/unlink.c)
+        ${DIR_FILE}
+        ${DIR_DIR}
+        src/dir/opendir.c src/dir/readdir.c)
