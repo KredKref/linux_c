@@ -6,8 +6,8 @@
  *   #include <sys/types.h>
     #include <unistd.h>
     off_t lseek(int fd, off_t offset, int whence);
-    参数1: 偏移量
-    参数2：从什么位置开始
+    参数2: 偏移量
+    参数3：从什么位置开始
     lseek()函数会重新定位被打开文件的位移量，根据参数offset以及whence的组合来决定：
 第三个参数：
 SEEK_SET:

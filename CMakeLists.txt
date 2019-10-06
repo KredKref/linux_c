@@ -18,4 +18,4 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_PROCESS}
         ${DIR_FILE}
         ${DIR_DIR}
-        src/dir/opendir.c src/dir/readdir.c)
+        src/dir/opendir.c src/dir/readdir.c src/process/mmap.c)
