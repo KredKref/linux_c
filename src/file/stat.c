@@ -45,7 +45,7 @@ static int main_(void){
     struct stat sbuf;
     int ret = 0;
     char * filePath = "/home/denglibin/image/123.jpg";
-    ret = stat(filePath, &sbuf);
+    ret = stat(filePath, &sbuf); // fstat(fd, &sbuf);
     if(ret == -1){
         perror("stat error:");
         return -1;

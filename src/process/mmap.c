@@ -5,7 +5,7 @@
  * 内存映射 mapped memory
  * 函数mmap()的使用
  * 函数mmap是linux的一个系统函数。如下：
-函数原型：void *mmap(void *addr, size_t length, int prot, int flags,int fd, off_t offset);
+函数原型：void* mmap(void *addr, size_t length, int prot, int flags,int fd, off_t offset);
 
 配套函数原型：int munmap(void *addr, size_t length);
 
