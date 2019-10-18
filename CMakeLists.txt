@@ -10,6 +10,7 @@ aux_source_directory(src/github DIR_GITHUB)
 aux_source_directory(src/process DIR_PROCESS)
 aux_source_directory(src/file DIR_FILE)
 aux_source_directory(src/dir DIR_DIR)
+aux_source_directory(src/signal DIR_SIGNAL)
 add_executable(linux_c ${DIR_SRC}
         ${DIR_IO}
         ${DIR_STD_IO}
@@ -17,4 +18,5 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_GITHUB}
         ${DIR_PROCESS}
         ${DIR_FILE}
+        ${DIR_SIGNAL}
         ${DIR_DIR})
