@@ -1,0 +1,205 @@
+信号
+kill -l:
+1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
+16) SIGSTKFLT	17) SIGCHLD	18) SIGCONT	19) SIGSTOP	20) SIGTSTP
+21) SIGTTIN	22) SIGTTOU	23) SIGURG	24) SIGXCPU	25) SIGXFSZ
+26) SIGVTALRM	27) SIGPROF	28) SIGWINCH	29) SIGIO	30) SIGPWR
+31) SIGSYS	34) SIGRTMIN	35) SIGRTMIN+1	36) SIGRTMIN+2	37) SIGRTMIN+3
+38) SIGRTMIN+4	39) SIGRTMIN+5	40) SIGRTMIN+6	41) SIGRTMIN+7	42) SIGRTMIN+8
+43) SIGRTMIN+9	44) SIGRTMIN+10	45) SIGRTMIN+11	46) SIGRTMIN+12	47) SIGRTMIN+13
+48) SIGRTMIN+14	49) SIGRTMIN+15	50) SIGRTMAX-14	51) SIGRTMAX-13	52) SIGRTMAX-12
+53) SIGRTMAX-11	54) SIGRTMAX-10	55) SIGRTMAX-9	56) SIGRTMAX-8	57) SIGRTMAX-7
+58) SIGRTMAX-6	59) SIGRTMAX-5	60) SIGRTMAX-4	61) SIGRTMAX-3	62) SIGRTMAX-2
+63) SIGRTMAX-1	64) SIGRTMAX
+
+表中，编号为1 ~ 31的信号为传统UNIX支持的信号，是不可靠信号(非实时的)，编号为32 ~ 63的信号是后来扩充的，称做可靠信号(实时信号)。不可靠信号和可靠信号的区别在于前者不支持排队，可能会造成信号丢失，而后者不会。
+
+下面我们对编号小于SIGRTMIN的信号进行讨论。
+
+1) SIGHUP
+本信号在用户终端连接(正常或非正常)结束时发出, 通常是在终端的控制进程结束时, 通知同一session内的各个作业, 这时它们与控制终端不再关联。
+
+登录Linux时，系统会分配给登录用户一个终端(Session)。在这个终端运行的所有程序，包括前台进程组和后台进程组，一般都属于这个Session。当用户退出Linux登录时，前台进程组和后台有对终端输出的进程将会收到SIGHUP信号。这个信号的默认操作为终止进程，因此前台进程组和后台有终端输出的进程就会中止。不过可以捕获这个信号，比如wget能捕获SIGHUP信号，并忽略它，这样就算退出了Linux登录，wget也能继续下载。
+
+此外，对于与终端脱离关系的守护进程，这个信号用于通知它重新读取配置文件。
+
+2) SIGINT
+程序终止(interrupt)信号, 在用户键入INTR字符(通常是Ctrl-C)时发出，用于通知前台进程组终止进程。
+
+3) SIGQUIT
+和SIGINT类似, 但由QUIT字符(通常是Ctrl-/)来控制. 进程在因收到SIGQUIT退出时会产生core文件, 在这个意义上类似于一个程序错误信号。
+
+4) SIGILL
+执行了非法指令. 通常是因为可执行文件本身出现错误, 或者试图执行数据段. 堆栈溢出时也有可能产生这个信号。
+
+5) SIGTRAP
+由断点指令或其它trap指令产生. 由debugger使用。
+
+6) SIGABRT
+调用abort函数生成的信号。
+
+7) SIGBUS
+非法地址, 包括内存地址对齐(alignment)出错。比如访问一个四个字长的整数, 但其地址不是4的倍数。它与SIGSEGV的区别在于后者是由于对合法存储地址的非法访问触发的(如访问不属于自己存储空间或只读存储空间)。
+
+8) SIGFPE
+在发生致命的算术运算错误时发出. 不仅包括浮点运算错误, 还包括溢出及除数为0等其它所有的算术的错误。
+
+9) SIGKILL
+用来立即结束程序的运行. 本信号不能被阻塞、处理和忽略。如果管理员发现某个进程终止不了，可尝试发送这个信号。
+
+10) SIGUSR1
+留给用户使用
+
+11) SIGSEGV
+试图访问未分配给自己的内存, 或试图往没有写权限的内存地址写数据.
+
+12) SIGUSR2
+留给用户使用
+
+13) SIGPIPE
+管道破裂。这个信号通常在进程间通信产生，比如采用FIFO(管道)通信的两个进程，读管道没打开或者意外终止就往管道写，写进程会收到SIGPIPE信号。此外用Socket通信的两个进程，写进程在写Socket的时候，读进程已经终止。
+
+14) SIGALRM
+时钟定时信号, 计算的是实际的时间或时钟时间. alarm函数使用该信号.
+
+15) SIGTERM
+程序结束(terminate)信号, 与SIGKILL不同的是该信号可以被阻塞和处理。通常用来要求程序自己正常退出，shell命令kill缺省产生这个信号。如果进程终止不了，我们才会尝试SIGKILL。
+
+17) SIGCHLD
+子进程结束时, 父进程会收到这个信号。
+
+如果父进程没有处理这个信号，也没有等待(wait)子进程，子进程虽然终止，但是还会在内核进程表中占有表项，这时的子进程称为僵尸进程。这种情况我们应该避免(父进程或者忽略SIGCHILD信号，或者捕捉它，或者wait它派生的子进程，或者父进程先终止，这时子进程的终止自动由init进程来接管)。
+
+18) SIGCONT
+让一个停止(stopped)的进程继续执行. 本信号不能被阻塞. 可以用一个handler来让程序在由stopped状态变为继续执行时完成特定的工作. 例如, 重新显示提示符
+
+19) SIGSTOP
+停止(stopped)进程的执行. 注意它和terminate以及interrupt的区别:该进程还未结束, 只是暂停执行. 本信号不能被阻塞, 处理或忽略.
+
+20) SIGTSTP
+停止进程的运行, 但该信号可以被处理和忽略. 用户键入SUSP字符时(通常是Ctrl-Z)发出这个信号
+
+21) SIGTTIN
+当后台作业要从用户终端读数据时, 该作业中的所有进程会收到SIGTTIN信号. 缺省时这些进程会停止执行.
+
+22) SIGTTOU
+类似于SIGTTIN, 但在写终端(或修改终端模式)时收到.
+
+23) SIGURG
+有"紧急"数据或out-of-band数据到达socket时产生.
+
+24) SIGXCPU
+超过CPU时间资源限制. 这个限制可以由getrlimit/setrlimit来读取/改变。
+
+25) SIGXFSZ
+当进程企图扩大文件以至于超过文件大小资源限制。
+
+26) SIGVTALRM
+虚拟时钟信号. 类似于SIGALRM, 但是计算的是该进程占用的CPU时间.
+
+27) SIGPROF
+类似于SIGALRM/SIGVTALRM, 但包括该进程用的CPU时间以及系统调用的时间.
+
+28) SIGWINCH
+窗口大小改变时发出.
+
+29) SIGIO
+文件描述符准备就绪, 可以开始进行输入/输出操作.
+
+30) SIGPWR
+Power failure
+
+31) SIGSYS
+非法的系统调用。
+
+在以上列出的信号中，程序不可捕获、阻塞或忽略的信号有：SIGKILL,SIGSTOP
+不能恢复至默认动作的信号有：SIGILL,SIGTRAP
+默认会导致进程流产的信号有：SIGABRT,SIGBUS,SIGFPE,SIGILL,SIGIOT,SIGQUIT,SIGSEGV,SIGTRAP,SIGXCPU,SIGXFSZ
+默认会导致进程退出的信号有：SIGALRM,SIGHUP,SIGINT,SIGKILL,SIGPIPE,SIGPOLL,SIGPROF,SIGSYS,SIGTERM,SIGUSR1,SIGUSR2,SIGVTALRM
+默认会导致进程停止的信号有：SIGSTOP,SIGTSTP,SIGTTIN,SIGTTOU
+默认进程忽略的信号有：SIGCHLD,SIGPWR,SIGURG,SIGWINCH
+
+此外，SIGIO在SVR4是退出，在4.3BSD中是忽略；SIGCONT在进程挂起时是继续，否则是忽略，不能被阻塞。
+
+
+
+linux信号处理时机
+信号号称所谓软中断，事实上，还是没有真正的硬件中断那样能随时改变cpu的执行流
+硬件中断之所以能一发生就得到处理是因为处理器在每个指令周期的结尾都会去检查中断，这种粒度是很细的
+但是信号的实现只是在进程的task_struct里面有一个成员用于标识当前收到了哪些信号？
+而这个成员的检查显然只能在特定时间点：从内核模式返回到用户模式的时候
+可以想象，当进程从一个硬件中断中返回、从系统调用中返回或者正在休眠或者刚刚得到了调度，都是从内核态返回用户态的时机
+这时候就会检查pending signals，注意信号处理函数的调用也看成是在内核态的，也就是如果累计了多个信号会一直处理完才返回用户态。
+所以永远不要指望你所发送的信号能像硬件中断那般随时处理！
+
+
+linux信号集与信号屏蔽字:
+信号传递过程:
+信号源产生信号，由内核向进程发送信号
+进程选择是否阻塞进程，若阻塞，则信号进入阻塞信号列表，只有当解除阻塞后，进程才接收该信号，若一直不接触，
+内核则将该信号从阻塞列表中移除并丢弃；若不阻塞，则进程接收信号
+进程接收信号后，进程可屏蔽该信号，或者执行用户编写的处理函数，或者执行默认动作
+
+一些名词:
+
+信号集:
+信号集顾名思义，就是信号的集合。在linux中，它的类型是sigset_t,大小是64bits。
+此时你应该又有疑问了：为何是64bits？原因很简单，因为目前linux流行版本一共有64个信号(不同版本信号格式不同)，我们一个bit来表示一种信号，一共只需要64bits就行啦！！！
+那么信号集的作用到底是什么呢？信号集一共有64bits，自然，第一位就是1号信号(SIGHUP)，第二位就是2号信号(SIGINT)….以此类推(我们假设位号是从1开始，而不是从0开始)。
+那么，假如1号位如果是1，则表示1号信号已经注册到该信号集中.
+
+抵达(delivery) && 未决(pending):
+抵达：执行信号的处理动作叫抵达。也就是说信号被进程接收啦！抵达包括：忽略，执行默认动作，执行处理函数
+未决：信号从产生到抵达直接的状态。说白了未决就是未抵达。自然，一个信号被阻塞啦，那么该信号就是处于未决状态。
+
+信号屏蔽状态字(block) && 信号未决状态字(pending):
+在进程控制块(PCB)中的结构体中，有三个比较重要的变量，分别是：信号屏蔽状态字，信号未决状态字，是否忽略标志
+信号屏蔽状态字(block)：64bits，每一位代表该进程对对应号码的信号是否屏蔽：1是屏蔽，0是不屏蔽
+信号未决状态字(pending)：64bits，每一位代表该进程对对应号码的信号的状态：1是未决，0是不抵达
+需要注意的是：这些变量之间也存在一些关系，比如：进程将信号屏蔽字的2号为置为1，也就是说屏蔽SIGINT信号，那么但你向进程发送该信号时(ctrl+c)，
+该信号必然处于未决状态。那么，信号未决状态字的2号位自然也就是1。
+
+信号集操作函数:
+POSIX.1 定义了一个数据类型sigset_t,用于表示信号集。另外,头文件 signal.h 提供了下列五个处理信号集的函数:
+
+sigemptyset 初始化set所指向的信号集，清除里面所有已经注册的信号，即将所有位置0
+int sigemptyset(sigset_t *set);
+返回值:若成功则返回0,若出错则返回-1
+
+sigfillset 初始化由 set 指向的信号集,使其包含所有信号。即将所有位置1
+int sigfillset(sigset_t *set);
+返回值:若成功则返回0,若出错则返回-1
+
+sigaddset 将一个信号 signo 添加到现有信号集 set 中。即将该信号对应的位置1
+int sigaddset(sigset_t *set, int signo);
+返回值:若成功则返回0,若出错则返回-1
+
+sigdelset 将一个信号 signo 从信号集 set 中删除。即将该信号对应的位置0
+int sigdelset(sigset_t *set, int signo);
+返回值:若成功则返回0,若出错则返回-1
+
+sigismember 判断指定信号 signo 是否在信号集 set 中。
+int sigismember(const sigset_t *set, int signo);
+返回值:若真则返回1,若假则返回0,若出错则返回-1
+
+
+sigprocmask:设置进程的信号屏蔽字
+sigprocmask 函数可以检测或者设置进程的信号屏蔽字。
+#include <signal.h>
+int sigprocmask(int how, const sigset_t * set, sigset_t * oset);
+返回值:若成功则返回0,若出错则返回-1
+参数说明:
+set：如果set是非空指针，则更改进程的信号屏蔽字
+oset：如果oset是非空指针，则读取进程的当前信号屏蔽字通过oset参数传出
+how：参数how指示如何更改
+注意：如果set为空，那how参数显然也没有意义
+how 参数可选值:
+SIG_BLOCK	该进程新的信号屏蔽字是其当前信号屏蔽字和 set 指向信号集的并集。set 包含了我们希望阻塞的信号。
+SIG_UNBLOCK	该进程的信号屏蔽字是当前信号屏蔽字和 set 所指向信号集补给的交集。set 包含了我们希望解除阻塞的信号。
+SIG_SETMASK	设置当前信号屏蔽字设置为 set 所指向的信号集。
+
+要注意的是：如果在信号处理函数中对某个信号进行解除阻塞时，则只是将pending位清0，让此信号递达一次（同个实时信号产生多次进行排队都会抵达），
+但不会将block位清0，即再次产生此信号时还是会被阻塞，处于未决状态
+

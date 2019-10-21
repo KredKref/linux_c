@@ -19,4 +19,5 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_PROCESS}
         ${DIR_FILE}
         ${DIR_SIGNAL}
-        ${DIR_DIR})
+        ${DIR_DIR}
+)
