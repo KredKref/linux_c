@@ -11,6 +11,7 @@ aux_source_directory(src/process DIR_PROCESS)
 aux_source_directory(src/file DIR_FILE)
 aux_source_directory(src/dir DIR_DIR)
 aux_source_directory(src/signal DIR_SIGNAL)
+aux_source_directory(src/thread DIR_THREAD)
 add_executable(linux_c ${DIR_SRC}
         ${DIR_IO}
         ${DIR_STD_IO}
@@ -20,4 +21,6 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_FILE}
         ${DIR_SIGNAL}
         ${DIR_DIR}
-)
+        ${DIR_THREAD} src/thread/pthread_mutex.c src/thread/read_write_lock.c src/thread/pthread_condition.c)
+find_package(Threads)
+target_link_libraries (${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
