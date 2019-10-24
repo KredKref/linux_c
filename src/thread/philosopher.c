@@ -61,7 +61,7 @@ static void * t_fun(void * arg){
 }
 
 
- int main(){
+ static int main_(){
     pthread_t ts[5]; // 5个线程
     for(int i = 0; i < 5; i++){
         pthread_create(ts + i, NULL, t_fun, (void *)i);

@@ -12,6 +12,7 @@ aux_source_directory(src/file DIR_FILE)
 aux_source_directory(src/dir DIR_DIR)
 aux_source_directory(src/signal DIR_SIGNAL)
 aux_source_directory(src/thread DIR_THREAD)
+aux_source_directory(src/socket DIR_SOCKET)
 add_executable(linux_c ${DIR_SRC}
         ${DIR_IO}
         ${DIR_STD_IO}
@@ -22,6 +23,7 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_SIGNAL}
         ${DIR_DIR}
         ${DIR_THREAD}
+        ${DIR_SOCKET}
         )
 find_package(Threads)
 target_link_libraries (${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
