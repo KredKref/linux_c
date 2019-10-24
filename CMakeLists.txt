@@ -21,6 +21,7 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_FILE}
         ${DIR_SIGNAL}
         ${DIR_DIR}
-        ${DIR_THREAD} src/thread/pthread_mutex.c src/thread/read_write_lock.c src/thread/pthread_condition.c)
+        ${DIR_THREAD}
+        )
 find_package(Threads)
 target_link_libraries (${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
