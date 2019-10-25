@@ -54,7 +54,7 @@ static void listDir(const char * dirName, int deep){
     struct dirent *  sdp;
 
     while ((sdp = readdir(dir)) != NULL){ // 读取目录信息
-        if(sdp->d_name[0] != '.'){
+        if(sdp->d_name[0] != '.'){ // 隐藏目录
 
             for(int i = 0; i < deep; i++){
                 printf("-");

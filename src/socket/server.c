@@ -45,7 +45,11 @@ static void start_server(){
     my_sock.sin_port = htons(port);//端口 htons是将整型变量从主机字节顺序转变成网络字节顺序， 就是整数在地址空间存储方式变为高位字节存放在内存的低地址处(大端序) s表示short 16位
     my_sock.sin_addr.s_addr = htonl(INADDR_ANY);
     //绑定地址 然后监听
-    bind(sock_fd, (struct sockaddr *)&my_sock, sizeof(struct sockaddr));
+    int ret = bind(sock_fd, (struct sockaddr *)&my_sock, sizeof(struct sockaddr));
+    if(ret != 0){
+        perror("bind:");
+        exit(0);
+    }
     // 参数1：套接字文件描述符， 侦听队列长度(接受的连接数)
     if(listen(sock_fd, 8) < -1){
         printf("listen error!\n");
@@ -55,6 +59,10 @@ static void start_server(){
     printf("listening...\n");
     // 阻塞 等待客户端的连接
     new_fd = accept(sock_fd, (struct sockaddr*)&client_addr, &sin_size);
+    if(new_fd < 0){
+        perror("accept:");
+        exit(-1);
+    }
     inet_ntop(AF_INET, &client_addr.sin_addr.s_addr, client_ip_buf, sizeof(client_ip_buf));
     printf("client ip = %s, port = %d\n", client_ip_buf, ntohs(client_addr.sin_port));
     while(1){
