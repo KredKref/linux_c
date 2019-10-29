@@ -19,6 +19,9 @@
 #define  MAX_LINE  4096
 #define  SERVER_PORT 8888
 #define  OPEN_MAX  10240
+/**
+ *设置为非阻塞
+ **/
 static int  setnonblocking(int sockFd){
     if(fcntl(sockFd, F_SETFL, fcntl(sockFd, F_GETFD,0)|O_NONBLOCK) == -1){
         return -1;
@@ -36,7 +39,7 @@ static void start_server(){
     struct epoll_event ev, events[OPEN_MAX];
 
     // 把socket设置为非阻塞模式
-    //setnonblocking(server_fd);
+     setnonblocking(server_fd);
     //编辑地址信息
     bzero(&servaddr, sizeof(servaddr));
     servaddr.sin_family = AF_INET;
@@ -80,6 +83,7 @@ static void start_server(){
                        ntohs(client_addr.sin_port));
                 ev.events = EPOLLIN;
                 ev.data.fd = conn_fd;
+                setnonblocking(conn_fd);
                 //新的客户端 注册epoll事件
                 if(epoll_ctl(epoll_fd, EPOLL_CTL_ADD, conn_fd, &ev) == -1){
                     perror("epoll_ctl:conn_fd:");
@@ -104,10 +108,12 @@ static void start_server(){
                     }
                     send(sock_fd, str, n, 0);
                 }
+             /*   while ((n = read(conn_fd, str, MAX_LINE)) >0){ //设置为非阻塞可以采用循环读取 直到读完 (n<0)
+                    printf("%s\n", str);
+                }*/
             }
         }
     }
-
 }
 
 static int main_(void){
