@@ -14,6 +14,7 @@ aux_source_directory(src/signal DIR_SIGNAL)
 aux_source_directory(src/thread DIR_THREAD)
 aux_source_directory(src/socket DIR_SOCKET)
 aux_source_directory(src/epoll DIR_EPOLL)
+aux_source_directory(src/cstl DIR_CSTL)
 add_executable(linux_c ${DIR_SRC}
         ${DIR_IO}
         ${DIR_STD_IO}
@@ -26,6 +27,9 @@ add_executable(linux_c ${DIR_SRC}
         ${DIR_THREAD}
         ${DIR_SOCKET}
         ${DIR_EPOLL}
+        ${DIR_CSTL}
         )
 find_package(Threads)
-target_link_libraries (${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
+
+find_library(CSTL_LIBRARY NAMES cstl PATHS /usr/local/lib)
+target_link_libraries (${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT} ${CSTL_LIBRARY})

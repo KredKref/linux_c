@@ -72,7 +72,7 @@ int writev_(){
         close(fd);
         return -1;
     }
-    printf("写入字节数：%d\n", nr);
+    printf("写入字节数：%zd\n", nr);
     if(close(fd)){
         perror("close");
         return -1;
@@ -103,7 +103,7 @@ int readv_(){
     iov[2].iov_base = baz;
     iov[2].iov_len = sizeof (baz);
     nr = readv (fd, iov, 3);
-    printf("读取字节数:%d\n", nr);
+    printf("读取字节数:%zd\n", nr);
     if(nr == -1){
         perror("readv");
         close(fd);
