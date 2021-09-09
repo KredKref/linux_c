@@ -1,6 +1,5 @@
 #include <stdio.h>
-
-static int main_() {
+ int main() {
 
     char c = '\0';
     printf("%d\n", c);
