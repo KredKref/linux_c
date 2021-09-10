@@ -51,7 +51,7 @@ static void start_server(){
         exit(0);
     }
     // 参数1：套接字文件描述符， 侦听队列长度(接受的连接数)
-    if(listen(sock_fd, 8) < -1){
+    if(listen(sock_fd, 8) < 0){
         printf("listen error!\n");
         exit(-1);
     }
